@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Queima Jejum</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Montserrat',sans-serif;background:#fff;min-height:100vh;display:flex;justify-content:center;}
+.wrap{width:100%;max-width:448px;background:#fff;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+/* HEADER */
+.hdr{position:sticky;top:0;background:#fff;z-index:50;padding:12px 20px 8px;}
+.hdr-row{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:8px;}
+.back{position:absolute;left:0;background:none;border:none;cursor:pointer;font-size:1.1rem;color:#555;padding:4px;line-height:1;display:none;}
+.back.show{display:block;}
+.logo-img{height:22px;}
+.prog-bg{background:#e4e4e7;border-radius:99px;height:6px;overflow:hidden;}
+.prog-fill{height:100%;background:#22c55e;border-radius:99px;transition:width .4s ease;}
+
+/* SCREENS */
+.screen{display:none;padding:28px 20px 60px;animation:fi .22s ease;}
+.screen.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* TITLES */
+.qtitle{font-size:1.2rem;font-weight:800;color:#111;text-align:center;margin-bottom:6px;line-height:1.35;}
+.qsub{font-size:0.88rem;color:#888;text-align:center;margin-bottom:20px;line-height:1.5;}
+
+/* CARD COM IMAGEM (texto esquerda, foto direita) */
+.opt-list{display:flex;flex-direction:column;gap:10px;}
+.oc{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #e4e4e7;border-radius:10px;padding:12px 10px 12px 16px;cursor:pointer;transition:all .15s;width:100%;text-align:left;font-family:'Montserrat',sans-serif;}
+.oc:hover,.oc.sel{border-color:#22c55e;background:#f0fdf4;}
+.oc-txt{font-size:0.95rem;font-weight:600;color:#2d2d33;flex:1;}
+.oc-img{width:52px;height:52px;object-fit:cover;border-radius:7px;flex-shrink:0;margin-left:10px;}
+
+/* CARD SEM IMAGEM */
+.op{display:block;width:100%;background:#fff;border:1.5px solid #e4e4e7;border-radius:10px;padding:17px 16px;cursor:pointer;font-size:0.95rem;font-weight:600;color:#2d2d33;text-align:center;transition:all .15s;margin-bottom:10px;font-family:'Montserrat',sans-serif;}
+.op:hover,.op.sel{border-color:#22c55e;background:#f0fdf4;}
+.op.left{text-align:left;padding:15px 16px;}
+
+/* SIZE GRID */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sc{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #e4e4e7;border-radius:10px;padding:12px 10px 12px 14px;cursor:pointer;transition:all .15s;font-family:'Montserrat',sans-serif;}
+.sc:hover,.sc.sel{border-color:#22c55e;background:#f0fdf4;}
+.sc-lbl{font-size:0.95rem;font-weight:700;color:#2d2d33;}
+.sc-img{width:50px;height:50px;object-fit:cover;border-radius:7px;}
+
+/* CHECKBOX */
+.cl{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.cc{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #e4e4e7;border-radius:10px;padding:13px 14px;cursor:pointer;transition:all .15s;width:100%;text-align:left;font-family:'Montserrat',sans-serif;}
+.cc:hover{border-color:#22c55e;}
+.cc.sel{border-color:#22c55e;background:#f0fdf4;}
+.cb{width:20px;height:20px;border-radius:5px;border:2px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;transition:all .15s;}
+.cc.sel .cb{background:#22c55e;border-color:#22c55e;}
+.ce{font-size:1.2rem;flex-shrink:0;}
+.ct{font-size:.9rem;font-weight:600;color:#2d2d33;}
+.cs{font-size:.75rem;color:#888;margin-top:1px;font-weight:400;}
+
+/* FOOD TAGS */
+.fs{margin-bottom:14px;}
+.ft{font-size:.78rem;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.ftw{display:flex;flex-wrap:wrap;gap:7px;}
+.ftag{background:#fff;border:1.5px solid #e4e4e7;border-radius:99px;padding:7px 13px;font-size:.8rem;font-weight:600;color:#2d2d33;cursor:pointer;transition:all .15s;font-family:'Montserrat',sans-serif;}
+.ftag:hover{border-color:#22c55e;}
+.ftag.sel{background:#f0fdf4;border-color:#22c55e;color:#16a34a;}
+
+/* INPUT */
+.iw{position:relative;margin-bottom:10px;}
+.iw input{width:100%;border:1.5px solid #e4e4e7;border-radius:10px;padding:15px 50px 15px 16px;font-size:1rem;font-weight:600;color:#2d2d33;outline:none;font-family:'Montserrat',sans-serif;transition:border .15s;}
+.iw input:focus{border-color:#22c55e;}
+.iu{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#999;font-weight:600;font-size:.88rem;}
+.ih{font-size:.82rem;color:#888;line-height:1.6;margin-bottom:16px;}
+
+/* BUTTONS */
+.bg{display:block;width:100%;background:#22c55e;color:#fff;border:none;border-radius:10px;padding:17px;font-size:.98rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .15s;text-align:center;text-decoration:none;}
+.bg:hover{background:#16a34a;}
+a{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;}
+a:focus,button:focus{outline:none;}
+img{max-width:100%;height:auto;}
+
+/* WARNING */
+.wb{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:13px 15px;margin-top:18px;display:flex;gap:9px;align-items:flex-start;}
+.wi{color:#f59e0b;flex-shrink:0;font-size:.9rem;margin-top:1px;}
+.wt{font-size:.8rem;color:#92400e;line-height:1.55;}
+
+/* YELLOW BOX */
+.yb{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 15px;margin-bottom:16px;font-size:.83rem;color:#92400e;line-height:1.6;}
+
+/* FULL IMAGE */
+.full-img{width:100%;border-radius:10px;margin-bottom:14px;object-fit:cover;display:block;}
+
+/* IMC */
+.imc-card{background:#f9fafb;border-radius:12px;padding:18px 16px;margin-bottom:14px;}
+.imc-bar{position:relative;background:linear-gradient(90deg,#3b82f6 0%,#22c55e 30%,#f59e0b 60%,#ef4444 100%);border-radius:99px;height:10px;margin:8px 0 4px;}
+.imc-ptr{position:absolute;top:-5px;width:20px;height:20px;background:#fff;border:3px solid #111;border-radius:50%;transform:translateX(-50%);transition:left 1s ease;left:2%;}
+.imc-lbls{display:flex;justify-content:space-between;font-size:.68rem;color:#999;margin-bottom:14px;}
+.imc-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e5e7eb;}
+.imc-row:last-child{border-bottom:none;}
+.imc-lbl{font-size:.83rem;color:#666;}
+.imc-val{font-size:.83rem;font-weight:700;}
+
+/* GRAPH LINE */
+.graph-box{margin-bottom:18px;}
+
+/* ─── OFERTA ─── */
+.offer-title{font-size:1.25rem;font-weight:900;line-height:1.3;text-align:center;margin-bottom:10px;}
+.offer-title .green{color:#22c55e;}
+.offer-sub{font-size:.88rem;color:#555;text-align:center;line-height:1.6;margin-bottom:6px;}
+.offer-sub .green{color:#22c55e;font-weight:700;}
+.urg{font-size:.82rem;font-weight:700;color:#dc2626;text-align:center;margin-bottom:18px;padding:12px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;}
+.how-box{background:#f9fafb;border-radius:12px;padding:18px 16px;margin-bottom:20px;}
+.how-box h3{font-size:1rem;font-weight:800;margin-bottom:8px;}
+.how-box p{font-size:.87rem;color:#555;line-height:1.65;}
+.cdown-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:13px;text-align:center;margin-bottom:18px;}
+.cdown-lbl{font-size:.76rem;color:#9a3412;margin-bottom:3px;}
+.cdown-num{font-size:1.9rem;font-weight:900;color:#ea580c;}
+.price-card{border:2px solid #22c55e;border-radius:12px;padding:22px 16px;margin-bottom:20px;text-align:center;background:#fff;}
+.pfrom{font-size:.82rem;color:#9ca3af;text-decoration:line-through;margin-bottom:3px;}
+.pmain{font-size:2.2rem;font-weight:900;color:#16a34a;line-height:1;margin-bottom:3px;}
+.pinst{font-size:.8rem;color:#666;margin-bottom:16px;}
+.blist{text-align:left;margin-bottom:16px;}
+.bi{display:flex;gap:9px;font-size:.86rem;align-items:flex-start;margin-bottom:9px;}
+.bck{color:#22c55e;font-weight:900;flex-shrink:0;}
+.pay-img{width:100%;max-width:100%;margin:10px 0;display:block;height:auto;}
+.badge-img{display:block;margin:8px auto;max-width:160px;width:100%;height:auto;}
+.capa-img{width:100%;border-radius:12px;margin-bottom:20px;display:block;}
+
+/* CARROSSEL ANTES/DEPOIS AUTO */
+.ba-carousel{position:relative;width:100%;max-width:340px;margin:0 auto 14px;border-radius:12px;overflow:hidden;background:#f3f4f6;aspect-ratio:3/4;}
+.ba-carousel-tall{aspect-ratio:auto;max-width:380px;background:#fff;}
+.ba-carousel-tall .ba-track{align-items:stretch;}
+.ba-slide.ba-contain{object-fit:contain;height:auto;background:#fff;}
+.ba-track{display:flex;width:100%;height:100%;transition:transform .6s ease;}
+.ba-slide{min-width:100%;height:100%;object-fit:cover;}
+.ba-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;}
+.ba-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .3s;}
+.ba-dot.act{background:#22c55e;width:18px;border-radius:99px;}
+
+/* CARROSSEL DEPOIMENTOS AUTO */
+.slides{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:20px;scrollbar-width:none;scroll-behavior:smooth;}
+.slides::-webkit-scrollbar{display:none;}
+.slide-img{width:180px;height:220px;object-fit:cover;border-radius:10px;flex-shrink:0;}
+
+.guarantee-box{border:2px dashed #bbf7d0;border-radius:12px;background:#f0fdf4;padding:18px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:20px;}
+.gico{font-size:1.8rem;flex-shrink:0;}
+.gttl{font-size:.92rem;font-weight:800;color:#166534;margin-bottom:3px;}
+.gtxt{font-size:.81rem;color:#555;line-height:1.6;}
+.secttl{font-size:1.05rem;font-weight:900;margin-bottom:14px;}
+.faq-item{border-bottom:1px solid #f3f4f6;}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:13px 0;cursor:pointer;font-size:.88rem;font-weight:700;gap:8px;}
+.faq-arr{color:#22c55e;font-size:1.1rem;flex-shrink:0;transition:transform .2s;}
+.faq-arr.open{transform:rotate(45deg);}
+.faq-a{display:none;padding-bottom:13px;font-size:.82rem;color:#555;line-height:1.65;}
+.faq-a.open{display:block;}
+.disc{font-size:.71rem;color:#9ca3af;text-align:center;margin:14px 0;line-height:1.6;}
+.sticky{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:448px;background:linear-gradient(0deg,#fff 60%,transparent);padding:10px 20px 16px;z-index:99;display:none;box-sizing:border-box;}
+.sticky.show{display:block;}
+
+/* RESPONSIVO */
+@media (max-width:480px){
+  .wrap{max-width:100%;}
+  .screen{padding:20px 14px 80px;}
+  .offer-title{font-size:1.1rem;}
+  .pmain{font-size:1.9rem;}
+  .slide-img{width:150px;height:185px;}
+}
+@media (min-width:768px){
+  .wrap{max-width:480px;}
+}
+
+/* LOADING */
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:40px 20px;}
+.load-bar-bg{width:100%;background:#e4e4e7;border-radius:99px;height:8px;overflow:hidden;margin:16px 0 8px;}
+.load-bar-fill{height:100%;background:#22c55e;border-radius:99px;width:0%;transition:width .3s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row">
+    <button class="back" id="back-btn" onclick="goBack()">←</button>
+    <img class="logo-img" src="https://i.ibb.co/qhVP4F5/7256d4ac-8760-45ab-a41e-40dae2445557.webp" alt="Queima Jejum" onerror="this.outerHTML='<span style=\'font-size:.85rem;font-weight:900;letter-spacing:1px;\'>🔥 QUEIMA JEJUM</span>'">
+  </div>
+  <div class="prog-bg"><div class="prog-fill" id="prog" style="width:2%"></div></div>
+</div>
+
+<!-- ══ S1: IDADE ══ -->
+<div id="s1" class="screen active">
+  <div class="qtitle">Jejum intermitente</div>
+  <div class="qsub">De acordo com a sua idade</div>
+  <div class="opt-list">
+    <button class="oc" onclick="pick(1,'18 a 25 anos',2)"><span class="oc-txt">18 a 25 anos</span><img class="oc-img" src="https://i.ibb.co/jvy7XmSL/1.webp" alt="18-25"></button>
+    <button class="oc" onclick="pick(1,'26 a 35 anos',2)"><span class="oc-txt">26 a 35 anos</span><img class="oc-img" src="https://i.ibb.co/8DXkg6N7/faca618d-5574-44ea-a30c-045460638fdf.webp" alt="26-35"></button>
+    <button class="oc" onclick="pick(1,'36 a 45 anos',2)"><span class="oc-txt">36 a 45 anos</span><img class="oc-img" src="https://i.ibb.co/0Pq8FK4/c2f506ba-599f-449c-b87b-a651a70ad591.webp" alt="36-45"></button>
+    <button class="oc" onclick="pick(1,'+46 anos',2)"><span class="oc-txt">+46 anos</span><img class="oc-img" src="https://i.ibb.co/jPQnZgpZ/8334d8e8-5f6a-42b8-9cbb-5462ff2a49eb.webp" alt="+46"></button>
+  </div>
+  <div class="wb"><span class="wi">⚠️</span><div class="wt"><strong>Atenção:</strong> Este teste é único e exclusivo para o seu perfil. Você só pode gerar 1 plano personalizado. Se sair agora, perderá a oportunidade.</div></div>
+</div>
+
+<!-- ══ S2: OBJETIVO ══ -->
+<div id="s2" class="screen">
+  <div class="qtitle">Qual é o seu objetivo principal?</div>
+  <div class="opt-list">
+    <button class="oc" onclick="pick(2,'Perder peso',3)"><span class="oc-txt">Perder peso</span><img class="oc-img" src="https://i.ibb.co/nFhNQcD/1.webp" alt=""></button>
+    <button class="oc" onclick="pick(2,'Ficar em forma',3)"><span class="oc-txt">Ficar em forma</span><img class="oc-img" src="https://i.ibb.co/bgDptcmH/2.webp" alt=""></button>
+    <button class="oc" onclick="pick(2,'Melhorar a saúde',3)"><span class="oc-txt">Melhorar a saúde</span><img class="oc-img" src="https://i.ibb.co/Q33dp46T/3.webp" alt=""></button>
+    <button class="oc" onclick="pick(2,'Aliviar o estrese',3)"><span class="oc-txt">Aliviar o estrese</span><img class="oc-img" src="https://i.ibb.co/jvwzmfLj/4.webp" alt=""></button>
+  </div>
+</div>
+
+<!-- ══ S3: TAMANHO ATUAL ══ -->
+<div id="s3" class="screen">
+  <div class="qtitle">Escolha o tamanho da sua roupa</div>
+  <div class="sg">
+    <button class="sc" onclick="pick(3,'PP',4)"><span class="sc-lbl">PP</span><img class="sc-img" src="https://i.ibb.co/x8ghqW77/1.webp" alt="PP"></button>
+    <button class="sc" onclick="pick(3,'P',4)"><span class="sc-lbl">P</span><img class="sc-img" src="https://i.ibb.co/Tq2ChLzV/2.webp" alt="P"></button>
+    <button class="sc" onclick="pick(3,'M',4)"><span class="sc-lbl">M</span><img class="sc-img" src="https://i.ibb.co/VWLd7ZZN/3.webp" alt="M"></button>
+    <button class="sc" onclick="pick(3,'G',4)"><span class="sc-lbl">G</span><img class="sc-img" src="https://i.ibb.co/bMxfmRxh/4.webp" alt="G"></button>
+    <button class="sc" onclick="pick(3,'GG',4)"><span class="sc-lbl">GG</span><img class="sc-img" src="https://i.ibb.co/84KRKdnx/5.webp" alt="GG"></button>
+    <button class="sc" onclick="pick(3,'XGG',4)"><span class="sc-lbl">XGG</span><img class="sc-img" src="https://i.ibb.co/hvdx3qY/6.webp" alt="XGG"></button>
+  </div>
+</div>
+
+<!-- ══ S4: TAMANHO DESEJADO ══ -->
+<div id="s4" class="screen">
+  <div class="qtitle">Escolha o tamanho que você quer usar</div>
+  <div class="sg">
+    <button class="sc" onclick="pick(4,'PP',5)"><span class="sc-lbl">PP</span><img class="sc-img" src="https://i.ibb.co/x8ghqW77/1.webp" alt="PP"></button>
+    <button class="sc" onclick="pick(4,'P',5)"><span class="sc-lbl">P</span><img class="sc-img" src="https://i.ibb.co/Tq2ChLzV/2.webp" alt="P"></button>
+    <button class="sc" onclick="pick(4,'M',5)"><span class="sc-lbl">M</span><img class="sc-img" src="https://i.ibb.co/VWLd7ZZN/3.webp" alt="M"></button>
+    <button class="sc" onclick="pick(4,'G',5)"><span class="sc-lbl">G</span><img class="sc-img" src="https://i.ibb.co/bMxfmRxh/4.webp" alt="G"></button>
+    <button class="sc" onclick="pick(4,'GG',5)"><span class="sc-lbl">GG</span><img class="sc-img" src="https://i.ibb.co/84KRKdnx/5.webp" alt="GG"></button>
+    <button class="sc" onclick="pick(4,'XGG',5)"><span class="sc-lbl">XGG</span><img class="sc-img" src="https://i.ibb.co/hvdx3qY/6.webp" alt="XGG"></button>
+  </div>
+</div>
+
+<!-- ══ S5: DIFICULDADE ROUPAS ══ -->
+<div id="s5" class="screen">
+  <div class="qtitle">Você tem dificuldade para escolher suas roupas com seu peso atual?</div>
+  <img src="https://i.ibb.co/Q3fJjcTL/a.webp" class="full-img" style="max-height:180px;object-fit:contain;" alt="">
+  <div class="opt-list">
+    <button class="op" onclick="pick(5,'Quase sempre',6)">Quase sempre</button>
+    <button class="op" onclick="pick(5,'Às vezes',6)">Às vezes</button>
+    <button class="op" onclick="pick(5,'Raramente',6)">Raramente</button>
+    <button class="op" onclick="pick(5,'Nunca',6)">Nunca</button>
+  </div>
+</div>
+
+<!-- ══ S6: DEPOIMENTO CAROL ══ -->
+<div id="s6" class="screen">
+  <div class="qtitle" style="margin-bottom:16px;">Vestindo roupas antigas novamente</div>
+  <img src="https://i.ibb.co/CKv9jRvN/10a56da9-9f88-48f2-879e-66fdd81927ee.webp" class="full-img" alt="Carol Santana antes e depois">
+  <p style="font-size:1.05rem;font-weight:800;color:#111;margin-bottom:8px;">Carol Santana</p>
+  <p style="font-size:.87rem;color:#555;line-height:1.65;font-style:italic;margin-bottom:22px;">"Desde que conheci o conteúdo de vcs, consegui perder aqueles quilos a mais que ganhei dps de engravidar... e o que achei mais incrível é que nem passei fome!! Gratidão!"</p>
+  <button class="bg" onclick="goTo(7)">Continuar</button>
+</div>
+
+<!-- ══ S7: ÁREAS DO CORPO ══ -->
+<div id="s7" class="screen">
+  <div class="qtitle">Quais áreas do corpo você quer focar?</div>
+  <div class="cl">
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><img src="https://i.ibb.co/KgnsXDf/1.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Barriga</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><img src="https://i.ibb.co/0SjJLgS/2.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Bunda</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><img src="https://i.ibb.co/tPK7s2SB/3.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Peito</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><img src="https://i.ibb.co/Lz0j23MM/4.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Pernas</span></button>
+  </div>
+  <button class="bg" onclick="goTo(8)">Continuar</button>
+</div>
+
+<!-- ══ S8: BIOTIPO ══ -->
+<div id="s8" class="screen">
+  <div class="qtitle">O que mais te descreve?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(8,'Dificuldade músculos',9)">🙄&nbsp;&nbsp; Tenho dificuldade em ganhar músculos</button>
+    <button class="op left" onclick="pick(8,'Ganho e perco fácil',9)">💪&nbsp;&nbsp; Eu ganho e perco peso sem esforço</button>
+    <button class="op left" onclick="pick(8,'Ganho fácil difícil perder',9)">😬&nbsp;&nbsp; Eu ganho peso facilmente, mas tenho dificuldade para perder</button>
+  </div>
+</div>
+
+<!-- ══ S9: MELHOR FORMA ══ -->
+<div id="s9" class="screen">
+  <div class="qtitle">Faz quanto tempo que você se sentiu na sua melhor forma?</div>
+  <div class="opt-list">
+    <button class="op" onclick="pick(9,'0 a 6 meses',10)">0 a 6 meses atrás</button>
+    <button class="op" onclick="pick(9,'7 a 12 meses',10)">7 a 12 meses atrás</button>
+    <button class="op" onclick="pick(9,'1 a 3 anos',10)">1 a 3 anos atrás</button>
+    <button class="op" onclick="pick(9,'Mais de 3 anos',10)">Mais de 3 anos atrás</button>
+  </div>
+  <img src="https://i.ibb.co/PZ6gxFVM/71c71a60-cefe-4ccb-8f0c-6d2dc81b6c59.webp" class="full-img" alt="">
+</div>
+
+<!-- ══ S10: CONHECIMENTO JEJUM ══ -->
+<div id="s10" class="screen">
+  <div class="qtitle">O que você sabe sobre o jejum intermitente?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(10,'Não sei nada',11)">🤔&nbsp;&nbsp; Não sei nada</button>
+    <button class="op left" onclick="pick(10,'Já ouvi falar',11)">💁‍♀️&nbsp;&nbsp; Já ouvi falar um pouco</button>
+    <button class="op left" onclick="pick(10,'Entendo bastante',11)">😎&nbsp;&nbsp; Entendo bastante</button>
+  </div>
+</div>
+
+<!-- ══ S11: SENTIR-SE DESEJADA ══ -->
+<div id="s11" class="screen">
+  <div class="qtitle">Quando foi a última vez que você se sentiu desejada?</div>
+  <div class="opt-list">
+    <button class="op" onclick="pick(11,'Sempre desejada',12)">Eu me sinto desejada o tempo todo</button>
+    <button class="op" onclick="pick(11,'De vez em quando',12)">De vez em quando, eu me sinto desejada</button>
+    <button class="op" onclick="pick(11,'Quando era mais magra',12)">Já faz alguns anos, quando eu era mais magra</button>
+    <button class="op" onclick="pick(11,'Não me lembro',12)">Não me lembro da última vez que me senti assim</button>
+  </div>
+  <img src="https://i.ibb.co/LXJ0rBZX/Captura-de-tela-2025-07-23-003458.png" class="full-img" alt="">
+</div>
+
+<!-- ══ S12: LIBIDO ══ -->
+<div id="s12" class="screen">
+  <div class="qtitle" style="margin-bottom:4px;">Aumente a sua libido:</div>
+  <div class="qsub">Sua perda de peso pode aumentar a sua energia e bem-estar!</div>
+  <img src="https://i.ibb.co/Gf9psL6H/1f175fc1-526f-40e0-9c9f-7b29bb6454fb.webp" class="full-img" alt="">
+  <p style="font-size:.87rem;color:#555;line-height:1.65;margin-bottom:22px;">Perder até mesmo uma pequena quantidade de peso pode <strong>aumentar sua energia e libido.</strong> Com o nosso plano personalizado, você não apenas se sentirá mais saudável, mas também notará uma mudança positiva no seu desejo sexual.</p>
+  <button class="bg" onclick="goTo(13)">Continuar</button>
+</div>
+
+<!-- ══ S13: CAFÉ ══ -->
+<div id="s13" class="screen">
+  <div class="qtitle">Quando você costuma tomar seu café da manhã?</div>
+  <div class="opt-list">
+    <button class="oc" onclick="pick(13,'6h-8h',14)"><span class="oc-txt">Entre 6 e 8 da manhã</span><img class="oc-img" src="https://i.ibb.co/cc5Cybt1/1.webp" alt=""></button>
+    <button class="oc" onclick="pick(13,'8h-10h',14)"><span class="oc-txt">Entre 8 e 10 da manhã</span><img class="oc-img" src="https://i.ibb.co/sdhP2Dzy/2.webp" alt=""></button>
+    <button class="oc" onclick="pick(13,'10h-12h',14)"><span class="oc-txt">Entre 10h e meio-dia</span><img class="oc-img" src="https://i.ibb.co/d0KPS6Q2/3.webp" alt=""></button>
+    <button class="oc" onclick="pick(13,'Pulo café',14)"><span class="oc-txt">Eu costumo pular o café da manhã</span><img class="oc-img" src="https://i.ibb.co/W4JDnQYP/4.webp" alt=""></button>
+  </div>
+</div>
+
+<!-- ══ S14: ALMOÇO ══ -->
+<div id="s14" class="screen">
+  <div class="qtitle">Quando você costuma almoçar?</div>
+  <div class="opt-list">
+    <button class="oc" onclick="pick(14,'10h-12h',15)"><span class="oc-txt">Entre 10h e meio-dia</span><img class="oc-img" src="https://i.ibb.co/PvqmpgnX/1.webp" alt=""></button>
+    <button class="oc" onclick="pick(14,'12h-14h',15)"><span class="oc-txt">Entre meio-dia e 14h</span><img class="oc-img" src="https://i.ibb.co/JwNpCNp2/2.webp" alt=""></button>
+    <button class="oc" onclick="pick(14,'14h-16h',15)"><span class="oc-txt">Entre 14h e 16h</span><img class="oc-img" src="https://i.ibb.co/dsMwSfwD/3.webp" alt=""></button>
+    <button class="oc" onclick="pick(14,'Pulo almoço',15)"><span class="oc-txt">Eu costumo pular o almoço</span><img class="oc-img" src="https://i.ibb.co/8DMwWTTF/4.webp" alt=""></button>
+  </div>
+</div>
+
+<!-- ══ S15: JANTAR ══ -->
+<div id="s15" class="screen">
+  <div class="qtitle">Quando você janta?</div>
+  <div class="opt-list">
+    <button class="oc" onclick="pick(15,'16h-18h',16)"><span class="oc-txt">Entre 16h e 18h</span><img class="oc-img" src="https://i.ibb.co/RkpxbJJ0/1.webp" alt=""></button>
+    <button class="oc" onclick="pick(15,'18h-20h',16)"><span class="oc-txt">Entre 18h e 20h</span><img class="oc-img" src="https://i.ibb.co/21qpdvgK/2.webp" alt=""></button>
+    <button class="oc" onclick="pick(15,'20h-22h',16)"><span class="oc-txt">Entre 20h e 22h</span><img class="oc-img" src="https://i.ibb.co/VhfdZJh/3.webp" alt=""></button>
+    <button class="oc" onclick="pick(15,'Pulo jantar',16)"><span class="oc-txt">Eu costumo pular o jantar</span><img class="oc-img" src="https://i.ibb.co/8DMwWTTF/4.webp" alt=""></button>
+  </div>
+</div>
+
+<!-- ══ S16: RESTRIÇÕES ══ -->
+<div id="s16" class="screen">
+  <div class="qtitle">Você tem alguma restrição alimentar?</div>
+  <div class="cl">
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🍼</span><div><div class="ct">Sem lactose</div><div class="cs">Eu não consumo alimentos com lactose</div></div></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🍪</span><div><div class="ct">Sem glúten</div><div class="cs">Eu evito grãos com glúten</div></div></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🥦</span><div><div class="ct">Vegetariano</div><div class="cs">Eu não como carne</div></div></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🪴</span><div><div class="ct">Vegano</div><div class="cs">Eu não consumo produto de origem animal</div></div></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🐟</span><div><div class="ct">Nenhum peixe</div><div class="cs">Não como nenhum tipo de peixe</div></div></button>
+    <button class="cc" onclick="texcl(this,'s16')"><div class="cb">✓</div><span class="ce">❌</span><div><div class="ct">Nenhuma das acima</div><div class="cs">Eu como quase tudo</div></div></button>
+  </div>
+  <button class="bg" onclick="goTo(17)">Continuar</button>
+</div>
+
+<!-- ══ S17: ALIMENTOS ══ -->
+<div id="s17" class="screen">
+  <div class="qtitle">Escolha as comidas que você gosta</div>
+  <div class="fs"><div class="ft">🥦 Vegetais</div><div class="ftw"><button class="ftag" onclick="tt(this)">Tomate</button><button class="ftag" onclick="tt(this)">Pepino</button><button class="ftag" onclick="tt(this)">Cebola</button><button class="ftag" onclick="tt(this)">Pimentão</button><button class="ftag" onclick="tt(this)">Cenoura</button><button class="ftag" onclick="tt(this)">Alface</button><button class="ftag" onclick="tt(this)">Espinafre</button><button class="ftag" onclick="tt(this)">Cogumelos</button><button class="ftag" onclick="tt(this)">Abobrinha</button></div></div>
+  <div class="fs"><div class="ft">🍞 Grãos e Pães</div><div class="ftw"><button class="ftag" onclick="tt(this)">Arroz</button><button class="ftag" onclick="tt(this)">Espaguete</button><button class="ftag" onclick="tt(this)">Pão Integral</button><button class="ftag" onclick="tt(this)">Cuscuz</button><button class="ftag" onclick="tt(this)">Aveia</button><button class="ftag" onclick="tt(this)">Quinoa</button></div></div>
+  <div class="fs"><div class="ft">🥩 Carnes e ovos</div><div class="ftw"><button class="ftag" onclick="tt(this)">Ovo</button><button class="ftag" onclick="tt(this)">Frango</button><button class="ftag" onclick="tt(this)">Peito de peru</button><button class="ftag" onclick="tt(this)">Presunto</button><button class="ftag" onclick="tt(this)">Carne de boi</button><button class="ftag" onclick="tt(this)">Carne de porco</button></div></div>
+  <div class="fs"><div class="ft">🐟 Peixe</div><div class="ftw"><button class="ftag" onclick="tt(this)">Salmão</button><button class="ftag" onclick="tt(this)">Atum</button><button class="ftag" onclick="tt(this)">Tilápia</button><button class="ftag" onclick="tt(this)">Camarão</button><button class="ftag" onclick="tt(this)">Truta</button></div></div>
+  <div class="fs"><div class="ft">🥛 Laticínios</div><div class="ftw"><button class="ftag" onclick="tt(this)">Leite</button><button class="ftag" onclick="tt(this)">Mussarela</button><button class="ftag" onclick="tt(this)">Iogurte</button><button class="ftag" onclick="tt(this)">Queijo</button><button class="ftag" onclick="tt(this)">Tofu</button><button class="ftag" onclick="tt(this)">Requeijão</button></div></div>
+  <div class="fs"><div class="ft">🍎 Frutas</div><div class="ftw"><button class="ftag" onclick="tt(this)">Abacate</button><button class="ftag" onclick="tt(this)">Maçã</button><button class="ftag" onclick="tt(this)">Pera</button><button class="ftag" onclick="tt(this)">Banana</button><button class="ftag" onclick="tt(this)">Manga</button><button class="ftag" onclick="tt(this)">Laranja</button><button class="ftag" onclick="tt(this)">Morango</button></div></div>
+  <br><button class="bg" onclick="goTo(18)">Continuar</button>
+</div>
+
+<!-- ══ S18: CULINÁRIA ══ -->
+<div id="s18" class="screen">
+  <div class="qtitle">Você prefere cozinhar, comer fora ou pedir comida?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(18,'Cozinhar',19)">🍛&nbsp;&nbsp; Cozinhar em casa</button>
+    <button class="op left" onclick="pick(18,'Restaurante',19)">🍴&nbsp;&nbsp; Eu prefiro ir a um restaurante</button>
+    <button class="op left" onclick="pick(18,'Delivery',19)">🛵&nbsp;&nbsp; Gosto de pedir comida</button>
+    <button class="op left" onclick="pick(18,'Tudo',19)">🙂&nbsp;&nbsp; Eu faço um pouco de tudo</button>
+  </div>
+</div>
+
+<!-- ══ S19: FIM DE SEMANA ══ -->
+<div id="s19" class="screen">
+  <div class="qtitle">Você precisa de uma pausa no Jejum para o final de semana?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(19,'Sim',20)">👌&nbsp;&nbsp; Claro que sim! Final de semana é para curtir</button>
+    <button class="op left" onclick="pick(19,'Não',20)">💪&nbsp;&nbsp; Não paro nem no fim de semana!</button>
+  </div>
+</div>
+
+<!-- ══ S20: EXERCÍCIO ══ -->
+<div id="s20" class="screen">
+  <div class="qtitle">Com que frequência você se exercita?</div>
+  <div class="opt-list">
+    <button class="op" onclick="pick(20,'Todo dia',21)">Quase todos os dias</button>
+    <button class="op" onclick="pick(20,'Várias/semana',21)">Várias vezes por semana</button>
+    <button class="op" onclick="pick(20,'Várias/mês',21)">Várias vezes por mês</button>
+    <button class="op" onclick="pick(20,'Nunca',21)">Nunca</button>
+  </div>
+</div>
+
+<!-- ══ S21: APOIO ══ -->
+<div id="s21" class="screen">
+  <div class="qtitle">Sua família e amigos apoiam você para manter a forma?</div>
+  <div class="yb">68% das pessoas que tentam perder peso não têm apoio da família e amigos. Estamos aqui para te apoiar em cada passo da sua jornada. Nossa equipe estará do seu lado sempre que você precisar, tornando o processo de perder peso mais fácil, simples e confortável.</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(21,'Sempre apoiada',22)">🥰&nbsp;&nbsp; Eu sempre me sinto apoiada pela minha família e amigos</button>
+    <button class="op left" onclick="pick(21,'Às vezes',22)">😔&nbsp;&nbsp; Às vezes me sinto apoiada, mas nem sempre</button>
+    <button class="op left" onclick="pick(21,'Sem apoio',22)">💔&nbsp;&nbsp; Não sinto muito apoio deles</button>
+  </div>
+</div>
+
+<!-- ══ S22: TRABALHO ══ -->
+<div id="s22" class="screen">
+  <div class="qtitle">Como é a sua rotina de trabalho?</div>
+  <div class="opt-list">
+    <button class="op" onclick="pick(22,'Comercial',23)">Horário comercial</button>
+    <button class="op" onclick="pick(22,'Noturno',23)">Turnos noturnos</button>
+    <button class="op" onclick="pick(22,'Flexível',23)">Meu horário é flexível</button>
+    <button class="op" onclick="pick(22,'Aposentada',23)">Estou aposentada</button>
+  </div>
+</div>
+
+<!-- ══ S23: DIA A DIA ══ -->
+<div id="s23" class="screen">
+  <div class="qtitle">Como você descreve o seu dia a dia?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(23,'Sentada',24)">💻&nbsp;&nbsp; Eu passo a maior parte do dia sentada</button>
+    <button class="op left" onclick="pick(23,'Pouco sentada',24)">🧘‍♀️&nbsp;&nbsp; Um pouco sentada e um pouco caminhando</button>
+    <button class="op left" onclick="pick(23,'Em pé',24)">🏃‍♀️&nbsp;&nbsp; Fico em pé o dia todo</button>
+  </div>
+</div>
+
+<!-- ══ S24: CARREIRA ══ -->
+<div id="s24" class="screen">
+  <div class="qtitle" style="margin-bottom:4px;">Dinheiro e peso: um impacto inesperado na sua carreira</div>
+  <div class="qsub">Você sabia que o peso pode influenciar em quanto você ganha?</div>
+  <img src="https://i.ibb.co/Z1NDFSgL/980e0f99-2a77-47d0-bab1-e13de8afe2ce.webp" class="full-img" alt="">
+  <p style="font-size:.87rem;color:#555;line-height:1.65;margin-bottom:22px;">Mulheres com sobrepeso frequentemente ganham menos, enquanto aquelas com um peso mais saudável tendem a ganhar mais. Esse preconceito pode afetar promoções e o crescimento profissional.<br><br>Nosso plano personalizado pode te ajudar a atingir um peso mais saudável, aumentando sua energia, autoestima e confiança, tanto na vida pessoal quanto na profissional!</p>
+  <button class="bg" onclick="goTo(25)">Continuar</button>
+</div>
+
+<!-- ══ S25: FÔLEGO ══ -->
+<div id="s25" class="screen">
+  <div class="qtitle">Você fica sem fôlego depois de subir um lance de escadas?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(25,'Muito',26)">🥵&nbsp;&nbsp; Fico tão sem fôlego que não consigo falar</button>
+    <button class="op left" onclick="pick(25,'Pouco',26)">🌬️&nbsp;&nbsp; Fico um pouco sem fôlego, mas consigo falar</button>
+    <button class="op left" onclick="pick(25,'Bem',26)">🙂&nbsp;&nbsp; Fico bem depois de um lance de escadas</button>
+    <button class="op left" onclick="pick(25,'Fácil',26)">🚀&nbsp;&nbsp; Eu consigo subir alguns lances de escada facilmente</button>
+  </div>
+</div>
+
+<!-- ══ S26: CAMINHADA ══ -->
+<div id="s26" class="screen">
+  <div class="qtitle">Com que frequência você sai para caminhar?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(26,'Todo dia',27)">😎&nbsp;&nbsp; Quase todos os dias</button>
+    <button class="op left" onclick="pick(26,'3-4x',27)">💪&nbsp;&nbsp; 3 a 4 vezes por semana</button>
+    <button class="op left" onclick="pick(26,'1-2x',27)">🙂&nbsp;&nbsp; 1 a 2 vezes por semana</button>
+    <button class="op left" onclick="pick(26,'Raramente',27)">👍&nbsp;&nbsp; Mais de uma vez por mês</button>
+  </div>
+</div>
+
+<!-- ══ S27: SONO ══ -->
+<div id="s27" class="screen">
+  <div class="qtitle">Quantas horas você costuma dormir?</div>
+  <div class="opt-list">
+    <button class="op" onclick="pick(27,'<5h',28)">Durmo pouco (menos de 5 horas)</button>
+    <button class="op" onclick="pick(27,'5-6h',28)">Eu consigo dormir um pouco (5–6 horas)</button>
+    <button class="op" onclick="pick(27,'7-8h',28)">Eu durmo muito e bem (7–8 horas)</button>
+    <button class="op" onclick="pick(27,'>8h',28)">Gosto de dormir até mais tarde (mais de 8 horas)</button>
+  </div>
+</div>
+
+<!-- ══ S28: ÁGUA ══ -->
+<div id="s28" class="screen">
+  <div class="qtitle">Qual é a sua ingestão diária de água?</div>
+  <div class="opt-list">
+    <button class="op" onclick="pick(28,'Café/chá',29)">Eu só tomo café ou chá</button>
+    <button class="op" onclick="pick(28,'~2 copos',29)">Cerca de 2 copos</button>
+    <button class="op" onclick="pick(28,'2-6 copos',29)">2 a 6 copos</button>
+    <button class="op" onclick="pick(28,'>6 copos',29)">Mais de 6 copos</button>
+  </div>
+</div>
+
+<!-- ══ S29: PROBLEMAS FÍSICOS ══ -->
+<div id="s29" class="screen">
+  <div class="qtitle">Você tem algum desses problemas?</div>
+  <div class="cl">
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><img src="https://i.ibb.co/sdCv4nSp/1.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Joelhos sensíveis</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><img src="https://i.ibb.co/Xr9V2Qvj/2.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Costas sensíveis</span></button>
+    <button class="cc" onclick="texcl(this,'s29')"><div class="cb">✓</div><img src="https://i.ibb.co/nsKWRNbW/3.webp" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;" alt=""><span class="ct">Nenhuma das acima</span></button>
+  </div>
+  <button class="bg" onclick="goTo(30)">Continuar</button>
+</div>
+
+<!-- ══ S30: HÁBITOS ══ -->
+<div id="s30" class="screen">
+  <div class="qtitle">Você tem algum desses hábitos que podem estar atrapalhando sua vida?</div>
+  <div class="cl">
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">💤</span><span class="ct">Eu como tarde da noite</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🍫</span><span class="ct">Não consigo parar de comer doces</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🥤</span><span class="ct">Eu amo refrigerantes</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🧂</span><span class="ct">Eu adoro alimentos gordurosos ou salgados</span></button>
+    <button class="cc" onclick="texcl(this,'s30')"><div class="cb">✓</div><span class="ce">❌</span><span class="ct">Nenhuma das acima</span></button>
+  </div>
+  <button class="bg" onclick="goTo(31)">Continuar</button>
+</div>
+
+<!-- ══ S31: CAUSA ══ -->
+<div id="s31" class="screen">
+  <div class="qtitle">Algum desses acontecimentos fez você ganhar peso nos últimos anos?</div>
+  <div class="cl">
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">👰‍♀️</span><span class="ct">Casamento ou relacionamento</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">😓</span><span class="ct">Rotina corrida com trabalho ou família</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">💰</span><span class="ct">Dificuldades financeiras</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🏥</span><span class="ct">Lesão ou incapacidade</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">😖</span><span class="ct">Estresse ou problemas de saúde mental</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">👵</span><span class="ct">Metabolismo mais lento devido a idade</span></button>
+    <button class="cc" onclick="toggleChk(this)"><div class="cb">✓</div><span class="ce">🩺</span><span class="ct">Complicações pós-tratamentos</span></button>
+    <button class="cc" onclick="texcl(this,'s31')"><div class="cb">✓</div><span class="ce">❌</span><span class="ct">Nenhuma das acima</span></button>
+  </div>
+  <button class="bg" onclick="goTo(32)">Continuar</button>
+</div>
+
+<!-- ══ S32: MOTIVAÇÃO ══ -->
+<div id="s32" class="screen">
+  <div class="qtitle">Quão motivado você está para perder peso?</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(32,'Curiosidade',33)">🤔&nbsp;&nbsp; Estou tentando fazer o jejum apenas por curiosidade</button>
+    <button class="op left" onclick="pick(32,'Determinada',33)">🤟&nbsp;&nbsp; Estou determinada a diminuir um ou dois tamanhos</button>
+    <button class="op left" onclick="pick(32,'Total',33)">🔥&nbsp;&nbsp; Eu não vou parar até atingir meu peso ideal</button>
+  </div>
+</div>
+
+<!-- ══ S33: ALTURA ══ -->
+<div id="s33" class="screen">
+  <div class="qtitle">Qual é a sua altura exata?</div>
+  <p class="ih">Calculando seu índice de massa corporal. O IMC é amplamente utilizado como um indicador de risco para o desenvolvimento ou prevalência de vários problemas de saúde.</p>
+  <div class="iw"><input type="number" id="altura" placeholder="165" min="140" max="210"><span class="iu">cm</span></div>
+  <button class="bg" onclick="saveAltura()">Continuar</button>
+</div>
+
+<!-- ══ S34: PESO ATUAL ══ -->
+<div id="s34" class="screen">
+  <div class="qtitle">Qual é o seu peso atual exato?</div>
+  <div id="imc-msg" style="display:none;" class="yb"></div>
+  <p class="ih">É hora de cuidar do seu peso! Vamos usar suas informações para criar um plano personalizado para você, que acelera o metabolismo, ajuda na perda de peso, fortalece e melhora a saúde do coração.</p>
+  <div class="iw"><input type="number" id="peso-atual" placeholder="75" min="40" max="200"><span class="iu">kg</span></div>
+  <button class="bg" onclick="savePesoAtual()">Continuar</button>
+</div>
+
+<!-- ══ S35: PESO DESEJADO ══ -->
+<div id="s35" class="screen">
+  <div class="qtitle">Qual é o seu peso desejado?</div>
+  <div class="iw"><input type="number" id="peso-desejado" placeholder="60" min="40" max="200"><span class="iu">kg</span></div>
+  <button class="bg" onclick="savePesoDesejado()">Continuar</button>
+</div>
+
+<!-- ══ S36: IDADE ══ -->
+<div id="s36" class="screen">
+  <div class="qtitle">Qual é a sua idade?</div>
+  <p class="ih">Vamos usar essas informações para criar seu plano personalizado! Pessoas mais velhas tendem a ter mais gordura corporal do que pessoas mais jovens com o mesmo IMC, por isso vamos personalizar para você.</p>
+  <div class="iw"><input type="number" id="idade" placeholder="32" min="18" max="80"><span class="iu">anos</span></div>
+  <button class="bg" onclick="saveIdade()">Continuar</button>
+</div>
+
+<!-- ══ S37: RESUMO IMC ══ -->
+<div id="s37" class="screen">
+  <div class="qtitle">Resumo do seu nível de condicionamento físico</div>
+  <div class="imc-card">
+    <div style="font-size:.75rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Índice de massa corporal (IMC)</div>
+    <div style="font-size:.7rem;color:#aaa;margin-bottom:2px;text-align:center;font-weight:600;" id="imc-status">Normal — entre 18,4 e 25</div>
+    <div style="font-size:.68rem;color:#aaa;display:flex;justify-content:space-between;margin-bottom:0;">
+      <span>Você está aqui</span><span></span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.68rem;color:#aaa;">
+      <span>Anormal</span><span>Normal</span><span>Obeso</span>
+    </div>
+    <div class="imc-bar"><div class="imc-ptr" id="imc-ptr"></div></div>
+    <div class="imc-lbls"><span></span><span></span><span></span></div>
+    <div class="imc-row"><span class="imc-lbl">🏡 Estilo de vida:</span><span class="imc-val">Busca Mudanças</span></div>
+    <div class="imc-row"><span class="imc-lbl">🏋️‍♀️ Nível de Exercício:</span><span class="imc-val">Exercício leve</span></div>
+    <div class="imc-row"><span class="imc-lbl">⚡ Nível de atividade:</span><span class="imc-val">Intermediário</span></div>
+  </div>
+  <div class="yb"><strong>Sua situação é preocupante!</strong><br>Parabéns por dar o primeiro passo. Vamos criar um plano personalizado para acelerar seu metabolismo, aumentar sua força e melhorar sua saúde.</div>
+  <button class="bg" onclick="goTo(38)">Continuar</button>
+</div>
+
+<!-- ══ S38: EVENTO ══ -->
+<div id="s38" class="screen">
+  <div class="qtitle">Você tem algum evento importante chegando?</div>
+  <div class="qsub">Ter algo para esperar pode ser uma grande motivação para alcançar o seu objetivo!</div>
+  <div class="opt-list">
+    <button class="op left" onclick="pick(38,'Férias',39)">✈️&nbsp;&nbsp; Férias</button>
+    <button class="op left" onclick="pick(38,'Casamento',39)">👰‍♀️&nbsp;&nbsp; Casamento</button>
+    <button class="op left" onclick="pick(38,'Feriado',39)">🏖️&nbsp;&nbsp; Feriado</button>
+    <button class="op left" onclick="pick(38,'Esporte',39)">🏆&nbsp;&nbsp; Evento esportivo</button>
+    <button class="op left" onclick="pick(38,'Amigos',39)">🎉&nbsp;&nbsp; Encontro de amigos</button>
+    <button class="op left" onclick="pick(38,'Aniversário',39)">🎂&nbsp;&nbsp; Aniversário</button>
+    <button class="op left" onclick="pick(38,'Outro',39)">💁‍♀️&nbsp;&nbsp; Outro</button>
+    <button class="op left" onclick="pick(38,'Nenhum',39)">🙅‍♀️&nbsp;&nbsp; Não tenho nenhum evento especial chegando</button>
+  </div>
+</div>
+
+<!-- ══ S39: LOADING + PLANO PRONTO ══ -->
+<div id="s39" class="screen">
+  <div class="loading-screen" id="loading-area">
+    <img src="https://i.ibb.co/nqCFp8JS/Captura-de-tela-2025-04-24-164202.png" style="width:100%;border-radius:12px;margin-bottom:20px;" alt="">
+    <div style="font-size:1.1rem;font-weight:800;text-align:center;margin-bottom:4px;">Criando o seu Plano Personalizado de Jejum</div>
+    <div id="load-label" style="font-size:.85rem;color:#888;margin-bottom:4px;text-align:center;">Preparando...</div>
+    <div class="load-bar-bg"><div class="load-bar-fill" id="load-bar"></div></div>
+    <div id="load-pct" style="font-size:.82rem;color:#22c55e;font-weight:700;text-align:center;">0%</div>
+  </div>
+  <div id="plan-ready" style="display:none;">
+    <div class="qtitle">O seu Plano Personalizado de Jejum está pronto!</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:12px 0 4px;">
+      <span id="kg-diff" style="font-size:1.8rem;font-weight:900;color:#16a34a;"></span>
+      <span style="font-size:.9rem;color:#888;">KG em 4 semanas</span>
+    </div>
+    <div class="graph-box" style="background:#f9fafb;border-radius:12px;padding:18px 16px;margin-bottom:16px;">
+      <canvas id="lineChart" width="408" height="160"></canvas>
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#888;margin-top:6px;">
+        <span>Seu peso</span><span>1ª sem</span><span>2ª sem</span><span>4ª sem</span><span style="color:#16a34a;font-weight:700;">Objetivo</span>
+      </div>
+    </div>
+    <div style="background:#f9fafb;border-radius:12px;padding:16px;margin-bottom:12px;">
+      <div style="font-weight:700;margin-bottom:8px;font-size:.95rem;">Para receber o seu plano, preencha:</div>
+      <input id="lead-nome" type="text" placeholder="Seu nome" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;font-size:1rem;">
+      <input id="lead-email" type="email" placeholder="Seu melhor e-mail" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;font-size:1rem;">
+      <select id="lead-nivel" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:4px;font-size:1rem;background:#fff;">
+        <option value="">Seu nível de atividade</option>
+        <option value="Sedentário">Sedentário</option>
+        <option value="Leve">Leve (1-2x/semana)</option>
+        <option value="Intermediário">Intermediário (3-4x/semana)</option>
+        <option value="Avançado">Avançado (5+/semana)</option>
+      </select>
+      <div id="lead-err" style="color:#ef4444;font-size:.85rem;margin-top:6px;display:none;"></div>
+    </div>
+    <button class="bg" onclick="finalizarQuiz(event)">Continuar</button>
+  </div>
+</div>
+
+<!-- ══ OFERTA ══ -->
+<div id="soferta" class="screen">
+
+  <div style="text-align:center;padding-bottom:10px;">
+    <h1 class="offer-title">Você está pronta para <span class="green">transformar</span> seu <span class="green">corpo</span> e sua <span class="green">saúde?</span></h1>
+    <p class="offer-sub">Baseado em suas respostas, montamos um <span class="green">plano personalizado</span> para você atingir o seu peso ideal em até 4 semanas.</p>
+  </div>
+
+  <!-- Carrossel antes/depois automático -->
+  <img src="https://i.ibb.co/39bbySCT/Captura-de-tela-2025-07-23-005307.png" class="full-img" alt="Antes e depois">
+
+  <p class="urg">⚠️ Se você deixar para depois... Não terá essa oportunidade novamente!</p>
+
+  <button type="button" class="bg" style="margin-bottom:20px;" onclick="scrollToCheckout()">RECEBER O MEU PLANO</button>
+
+  <div class="how-box">
+    <h3>Como funciona o Plano?</h3>
+    <p>Com base nas suas informações pessoais e objetivos, criamos um plano de jejum <strong>100% personalizado</strong> para você. Nossa abordagem estratégica foi feita para que você consiga potencializar sua perda de peso em 2 semanas, respeitando seu estilo de vida, sua rotina e o que você gosta de comer.</p>
+  </div>
+
+  <button type="button" class="bg" style="margin-bottom:20px;" onclick="scrollToCheckout()">RECEBER O MEU PLANO</button>
+
+  <!-- Carrossel antes/depois automático -->
+  <div class="secttl">Veja as histórias de sucesso das nossas alunas 👇</div>
+  <div class="ba-carousel ba-carousel-tall" id="ba-carousel">
+    <div class="ba-track" id="ba-track">
+      <img class="ba-slide ba-contain" src="/relato1.png" alt="Depoimento Rogéria Cardoso">
+      <img class="ba-slide ba-contain" src="/relato2.png" alt="Depoimento Gleide Almeida">
+      <img class="ba-slide ba-contain" src="/relato3.png" alt="Depoimento Sérgio Augusto">
+      <img class="ba-slide ba-contain" src="/relato4.png" alt="Depoimento Claudia Santos">
+    </div>
+    <div class="ba-dots" id="ba-dots"></div>
+  </div>
+
+  <!-- Resultados carrossel automático -->
+  <div class="secttl">Quem Usa TEM RESULTADO 😉👇</div>
+  <div class="ba-carousel" id="ba-carousel-2">
+    <div class="ba-track" id="ba-track-2">
+      <img class="ba-slide" src="https://i.ibb.co/rfmqcWMj/2.jpg" alt="Resultado 1">
+      <img class="ba-slide" src="https://i.ibb.co/Q394djsh/1.jpg" alt="Resultado 2">
+      <img class="ba-slide" src="https://i.ibb.co/C5SHwD7g/5.jpg" alt="Resultado 3">
+      <img class="ba-slide" src="https://i.ibb.co/HLnRHRH5/3.jpg" alt="Resultado 4">
+      <img class="ba-slide" src="https://i.ibb.co/bSPSgFT/4.jpg" alt="Resultado 5">
+    </div>
+    <div class="ba-dots" id="ba-dots-2"></div>
+  </div>
+
+  <button type="button" class="bg" style="margin-bottom:20px;" onclick="scrollToCheckout()">RECEBER O MEU PLANO</button>
+
+  <!-- Capa do app -->
+  <img src="https://i.ibb.co/9HxN4xTx/capa-app.png" class="capa-img" alt="Queima Jejum App">
+
+  <!-- Countdown -->
+  <div class="cdown-box">
+    <div class="cdown-lbl">⏰ Oferta especial encerra em:</div>
+    <div class="cdown-num" id="countdown">14:59</div>
+  </div>
+
+  <!-- Preço -->
+  <div id="checkout" class="price-card">
+    <div class="pfrom">De R$ 197,00</div>
+    <div class="pmain">4x de R$ 5,23</div>
+    <div class="pinst">sem juros no cartão • ou R$ 18,90 à vista</div>
+    <div class="blist">
+      <div class="bi"><span class="bck">✅</span> Protocolo 16:8 adaptado à sua janela alimentar personalizada</div>
+      <div class="bi"><span class="bck">✅</span> Cardápio completo com os alimentos que você já gosta</div>
+      <div class="bi"><span class="bck">✅</span> Estratégias para eliminar a fome durante o jejum</div>
+      <div class="bi"><span class="bck">✅</span> Calendário de 21 dias com metas progressivas diárias</div>
+      <div class="bi"><span class="bck">✅</span> Guia de suplementação para potencializar a queima</div>
+      <div class="bi"><span style="color:#f59e0b;font-weight:900;">🎁</span> <strong>Bônus:</strong> Lista de alimentos que NÃO quebram o jejum</div>
+    </div>
+    <a href="https://pay.kirvano.com/48081285-35a0-4069-9a63-f5ef184766af" class="bg" style="display:block;">QUERO MEU PLANO — 4x R$ 5,23</a>
+    <div style="font-size:.78rem;color:#666;margin-top:10px;">💳 Pix • Cartão • Boleto</div>
+    <img src="https://i.ibb.co/99GTLkt9/46609c7e-a86f-4d6c-a0ac-976ec1a532b9.webp" class="badge-img" alt="Compra segura">
+  </div>
+
+  <!-- Garantia -->
+  <div class="guarantee-box">
+    <div class="gico">🛡️</div>
+    <div>
+      <div class="gttl">Garantia de reembolso</div>
+      <div class="gtxt">A compra deste material é totalmente sem risco para você. Se ele não atender às suas expectativas nos primeiros 30 dias após a compra, nós reembolsaremos todo o valor que você pagou, sem fazer perguntas.</div>
+    </div>
+  </div>
+  <img src="https://i.ibb.co/cSSF4x68/a.png" style="display:block;margin:0 auto 20px;width:80px;max-width:100%;" alt="">
+
+  <!-- FAQ -->
+  <div style="margin-bottom:20px;">
+    <div class="secttl">Ainda está com alguma dúvida? 👇</div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">❓ Isso realmente funciona ou é só mais uma promessa falsa?<span class="faq-arr">+</span></div><div class="faq-a">Sim, funciona — e não é mais uma promessa vazia. O Queima Jejum foi criado pra quem já tentou de tudo e nunca teve resultado. É direto, simples e baseado em estratégias eficazes que ativam a queima de gordura sem precisar viver de dieta ou gastar com remédio caro.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">⏱️ Em quanto tempo eu começo a ver resultado?<span class="faq-arr">+</span></div><div class="faq-a">A maioria das alunas começa a notar diferença já na primeira semana — menos inchaço, mais energia e barriga mais leve.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">🧍‍♀️ Mesmo comigo que já tentei de tudo?<span class="faq-arr">+</span></div><div class="faq-a">Exatamente para você! Quem já tentou muitas dietas geralmente tem resistência à insulina — e o jejum intermitente é o método mais eficaz para reverter esse quadro.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">❤️‍🩹 Isso faz mal pra saúde?<span class="faq-arr">+</span></div><div class="faq-a">Não. O jejum intermitente é amplamente estudado e considerado seguro para a maioria das mulheres saudáveis.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">⚠️ Tem efeito colateral?<span class="faq-arr">+</span></div><div class="faq-a">Nas primeiras 48–72h pode haver uma leve adaptação. Nosso guia inclui dicas específicas para essa fase.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">🔬 Tem base científica?<span class="faq-arr">+</span></div><div class="faq-a">Sim. Estudos publicados em revistas como o New England Journal of Medicine comprovam os benefícios do jejum intermitente.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">👤 Esse plano serve pra mim?<span class="faq-arr">+</span></div><div class="faq-a">Sim! Você respondeu 39 perguntas sobre sua rotina, corpo, hábitos e objetivos. O plano é montado exatamente para você.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">🛡️ Tem garantia? E se eu não gostar?<span class="faq-arr">+</span></div><div class="faq-a">30 dias de garantia total. Se não ficar satisfeita, devolvemos 100% do seu dinheiro. Sem burocracia.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">📦 Como funciona a entrega?<span class="faq-arr">+</span></div><div class="faq-a">100% digital. Após o pagamento, você recebe acesso imediato por e-mail. Acesse pelo celular, computador ou tablet.</div></div>
+  </div>
+
+  <a href="https://pay.kirvano.com/48081285-35a0-4069-9a63-f5ef184766af" class="bg" style="margin-bottom:10px;display:block;">QUERO MEU PLANO — 4x R$ 5,23</a>
+  <div style="font-size:.78rem;color:#666;text-align:center;margin:6px 0;">💳 Pix • Cartão • Boleto</div>
+  <img src="https://i.ibb.co/99GTLkt9/46609c7e-a86f-4d6c-a0ac-976ec1a532b9.webp" class="badge-img" alt="">
+  <div class="disc">Ao clicar em alguma das opções, você concorda com os Termos de utilização e serviço, Política de privacidade, Política de subscrição e Política de cookies</div>
+  <div style="height:80px;"></div>
+</div>
+
+<!-- STICKY -->
+<div class="sticky" id="sticky">
+  <a href="https://pay.kirvano.com/48081285-35a0-4069-9a63-f5ef184766af" class="bg" style="display:block;">🔥 QUERO MEU PLANO — 4x R$ 5,23</a>
+</div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCXux9XPZu5_Wzercsu_hg1x6ZikKjjVn0",
+    authDomain: "queima-jejum.firebaseapp.com",
+    databaseURL: "https://queima-jejum-default-rtdb.firebaseio.com",
+    projectId: "queima-jejum",
+    storageBucket: "queima-jejum.firebasestorage.app",
+    messagingSenderId: "926147221246",
+    appId: "1:926147221246:web:e507dade4667f0d2ac77af"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window.__saveLead = async function(data){
+    const id = data.email.toLowerCase().replace(/[^a-z0-9@._-]/g,'_');
+    await setDoc(doc(db, "leads", id), { ...data, createdAt: serverTimestamp() }, { merge: true });
+  };
+</script>
+
+<script>
+const CHECKOUT_URL = "https://pay.kirvano.com/48081285-35a0-4069-9a63-f5ef184766af"; // troque pela URL da Kirvano quando estiver pronta
+function finalizarQuiz(ev){
+  const nome=document.getElementById('lead-nome').value.trim();
+  const email=document.getElementById('lead-email').value.trim();
+  const nivel=document.getElementById('lead-nivel').value;
+  const err=document.getElementById('lead-err');
+  err.style.display='none';
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    err.textContent='Informe um e-mail válido.'; err.style.display='block'; return;
+  }
+  if(!nome){ err.textContent='Informe o seu nome.'; err.style.display='block'; return; }
+  if(!nivel){ err.textContent='Selecione o nível de atividade.'; err.style.display='block'; return; }
+  const payload={
+    nome, email, nivel,
+    objetivo: ans[2] || '',
+    idade: ans.idade || '',
+    peso: ans.pesoAtual || '',
+    pesoDesejado: ans.pesoDesejado || '',
+    altura: ans.altura || '',
+    imc: ans.imc || '',
+    respostas: ans
+  };
+  const btn=(ev&&ev.target)||document.querySelector('#plan-ready button.bg');
+  if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
+  let done=false;
+  const go=()=>{
+    if(done) return; done=true;
+    goTo('oferta');
+  };
+  // Garantia: nunca trava — segue para o checkout em até 4s
+  setTimeout(go, 4000);
+  const trySave=(tries=0)=>{
+    if(!window.__saveLead){ if(tries<20) return setTimeout(()=>trySave(tries+1),200); return go(); }
+    window.__saveLead(payload).then(go).catch(e=>{ console.error('[Firebase]',e); go(); });
+  };
+  trySave();
+}
+</script>
+
+<script>
+const ans={}, hist=[];
+const TOTAL=39;
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=id==='oferta'?document.getElementById('soferta'):document.getElementById('s'+id);
+  if(!el)return;
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const n=parseInt(id);
+  if(!isNaN(n)){
+    document.getElementById('prog').style.width=Math.min(Math.round((n/TOTAL)*100),99)+'%';
+  } else {
+    document.getElementById('prog').style.width='100%';
+  }
+  document.getElementById('back-btn').className=hist.length>0?'back show':'back';
+  if(id==='oferta'){document.getElementById('sticky').classList.add('show');startCountdown();startBaCarousel();startSlidesAuto();}
+  if(id===37)renderIMC();
+  if(id===39)startLoading();
+}
+
+function pick(q,val,next){ans[q]=val;hist.push(q);setTimeout(()=>goTo(next),180);}
+function goBack(){if(hist.length===0)return;const p=hist.pop();goTo(p);}
+function toggleChk(el){el.classList.toggle('sel');}
+function texcl(el,sid){document.getElementById(sid).querySelectorAll('.cc').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function tt(el){el.classList.toggle('sel');}
+
+function saveAltura(){
+  const v=parseInt(document.getElementById('altura').value);
+  if(!v||v<140||v>210){alert('Informe uma altura válida (140–210 cm)');return;}
+  ans.altura=v;hist.push(33);goTo(34);
+}
+function savePesoAtual(){
+  const v=parseInt(document.getElementById('peso-atual').value);
+  if(!v||v<40||v>200){alert('Informe um peso válido');return;}
+  ans.pesoAtual=v;
+  if(ans.altura){
+    const imc=(v/Math.pow(ans.altura/100,2)).toFixed(1);
+    ans.imc=parseFloat(imc);
+    const m=document.getElementById('imc-msg');
+    m.style.display='block';
+    m.textContent='O seu IMC é '+imc+', e está fora do ideal!';
+  }
+  hist.push(34);goTo(35);
+}
+function savePesoDesejado(){
+  const v=parseInt(document.getElementById('peso-desejado').value);
+  if(!v||v<40||v>200){alert('Informe um peso válido');return;}
+  ans.pesoDesejado=v;hist.push(35);goTo(36);
+}
+function saveIdade(){
+  const v=parseInt(document.getElementById('idade').value);
+  if(!v||v<18||v>80){alert('Informe uma idade válida');return;}
+  ans.idade=v;hist.push(36);goTo(37);
+}
+
+function renderIMC(){
+  const imc=ans.imc||25;
+  const pct=Math.min(Math.max(((imc-15)/25)*100,3),97);
+  setTimeout(()=>{document.getElementById('imc-ptr').style.left=pct+'%';},400);
+  const st=document.getElementById('imc-status');
+  if(imc<18.5){st.textContent='Abaixo do normal — IMC '+imc;st.style.color='#3b82f6';}
+  else if(imc<25){st.textContent='Normal — entre 18,4 e 25';st.style.color='#22c55e';}
+  else if(imc<30){st.textContent='Sobrepeso — IMC '+imc;st.style.color='#f59e0b';}
+  else{st.textContent='Obesidade — IMC '+imc;st.style.color='#ef4444';}
+}
+
+function startLoading(){
+  const bar=document.getElementById('load-bar');
+  const lbl=document.getElementById('load-label');
+  const pct=document.getElementById('load-pct');
+  const labels=['Preparando...','Analisando perfil...','Calculando protocolo...','Personalizando plano...','Finalizando...'];
+  let p=0;
+  const iv=setInterval(()=>{
+    p+=Math.random()*3+1;
+    if(p>=100){p=100;clearInterval(iv);setTimeout(showPlanReady,400);}
+    bar.style.width=p+'%';
+    pct.textContent=Math.round(p)+'%';
+    lbl.textContent=labels[Math.min(Math.floor(p/20),4)];
+  },80);
+}
+
+function showPlanReady(){
+  document.getElementById('loading-area').style.display='none';
+  document.getElementById('plan-ready').style.display='block';
+  const pa=ans.pesoAtual||75;
+  const pd=ans.pesoDesejado||60;
+  document.getElementById('kg-diff').textContent='-'+(pa-pd);
+  drawLineChart(pa,pd);
+}
+
+function drawLineChart(pa,pd){
+  const canvas=document.getElementById('lineChart');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width, h=canvas.height;
+  const pts=[{x:0,y:pa},{x:1,y:pa-((pa-pd)*0.2)},{x:2,y:pa-((pa-pd)*0.6)},{x:3,y:pd}];
+  const minY=pd-5, maxY=pa+5;
+  function cx(i){return 40+i*((w-50)/3);}
+  function cy(v){return h-20-((v-minY)/(maxY-minY))*(h-30);}
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){ctx.beginPath();ctx.moveTo(40,cy(minY+(maxY-minY)*i/3));ctx.lineTo(w-10,cy(minY+(maxY-minY)*i/3));ctx.stroke();}
+  ctx.beginPath();ctx.strokeStyle='#ef4444';ctx.lineWidth=2.5;
+  pts.forEach((p,i)=>{i===0?ctx.moveTo(cx(i),cy(p.y)):ctx.lineTo(cx(i),cy(p.y));});
+  ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(cx(pts.indexOf(p)),cy(p.y),4,0,Math.PI*2);ctx.fillStyle='#ef4444';ctx.fill();});
+}
+
+function renderGraph(){
+  const pa=ans.pesoAtual||75, pd=ans.pesoDesejado||60;
+  const el=document.getElementById('kg-diff');
+  if(el)el.textContent='-'+(pa-pd);
+}
+
+function faq(el){
+  const a=el.nextElementSibling, arr=el.querySelector('.faq-arr'), open=a.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.faq-arr').forEach(x=>{x.classList.remove('open');x.textContent='+';});
+  if(!open){a.classList.add('open');arr.classList.add('open');arr.textContent='×';}
+}
+
+function startCountdown(){
+  let t=14*60+59;
+  const el=document.getElementById('countdown');
+  if(!el||el._started)return;
+  el._started=true;
+  setInterval(()=>{
+    t=Math.max(0,t-1);
+    el.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  },1000);
+}
+
+function scrollToCheckout(){
+  const el=document.getElementById('checkout');
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function initCarousel(trackId, dotsId){
+  const track=document.getElementById(trackId);
+  const dotsWrap=document.getElementById(dotsId);
+  if(!track||track._started)return;
+  track._started=true;
+  const slides=track.children.length;
+  if(dotsWrap){
+    dotsWrap.innerHTML='';
+    for(let i=0;i<slides;i++){
+      const d=document.createElement('div');
+      d.className='ba-dot'+(i===0?' act':'');
+      dotsWrap.appendChild(d);
+    }
+  }
+  let idx=0;
+  setInterval(()=>{
+    idx=(idx+1)%slides;
+    track.style.transform=`translateX(-${idx*100}%)`;
+    if(dotsWrap)[...dotsWrap.children].forEach((d,i)=>d.classList.toggle('act',i===idx));
+  },3000);
+}
+function startBaCarousel(){ initCarousel('ba-track','ba-dots'); }
+function startSlidesAuto(){ initCarousel('ba-track-2','ba-dots-2'); }
+</script>
+</body>
+</html>
